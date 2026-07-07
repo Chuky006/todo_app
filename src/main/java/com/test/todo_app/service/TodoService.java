@@ -1,0 +1,47 @@
+package com.test.todo_app.service;
+
+import com.test.todo_app.model1.Todo;
+import com.test.todo_app.repository.TodoRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+
+@Service
+public class TodoService {
+
+    private final TodoRepository todoRepository;
+
+    public TodoService(TodoRepository todoRepository) {
+        this.todoRepository = todoRepository;
+    }
+
+
+    public List<Todo> getAllTodos() {
+        return todoRepository.findAll();
+    }
+
+
+    public Todo getTodoById(Long id) {
+        return todoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Todo not found with id " + id));
+    }
+
+
+    public Todo createTodo(Todo todo) {
+        return todoRepository.save(todo);
+    }
+
+
+    public Todo updateTodo(Long id, Todo updatedTodo) {
+        Todo existingTodo = getTodoById(id);
+        existingTodo.setTitle(updatedTodo.getTitle());
+        existingTodo.setCompleted(updatedTodo.isCompleted());
+        return todoRepository.save(existingTodo);
+    }
+
+
+    public void deleteTodo(Long id) {
+        todoRepository.deleteById(id);
+    }
+}
